@@ -231,9 +231,15 @@ void PairSpinExchange::compute(int eflag, int vflag)
 
       if (rsq <= local_cut2) {
         compute_exchange(i,j,rsq,fmi,spj);
-        if (lattice_flag) {
+        
+        if (lattice_flag)
           compute_exchange_mech(i,j,rsq,eij,fi,spi,spj);
-        }
+        
+        if (eflag) {
+          evdwl -= (spi[0]*fmi[0] + spi[1]*fmi[1] + spi[2]*fmi[2]);
+          evdwl *= 0.5*hbar;
+          emag[i] += evdwl;
+        } else evdwl = 0.0;
       }
 
       f[i][0] += fi[0];
@@ -243,11 +249,11 @@ void PairSpinExchange::compute(int eflag, int vflag)
       fm[i][1] += fmi[1];
       fm[i][2] += fmi[2];
 
-      if (eflag) {
-        evdwl -= (spi[0]*fmi[0] + spi[1]*fmi[1] + spi[2]*fmi[2]);
-        evdwl *= 0.5*hbar;
-        emag[i] += evdwl;
-      } else evdwl = 0.0;
+      // if (eflag) {
+      //   evdwl -= (spi[0]*fmi[0] + spi[1]*fmi[1] + spi[2]*fmi[2]);
+      //   evdwl *= 0.5*hbar;
+      //   emag[i] += evdwl;
+      // } else evdwl = 0.0;
 
       if (evflag) ev_tally_xyz(i,j,nlocal,newton_pair,
           evdwl,ecoul,fi[0],fi[1],fi[2],delx,dely,delz);
@@ -364,8 +370,8 @@ void PairSpinExchange::compute_exchange(int i, int j, double rsq, double fmi[3],
    compute the mechanical force due to the exchange interaction between atom i and atom j
 ------------------------------------------------------------------------- */
 
-void PairSpinExchange::compute_exchange_mech(int i, int j, double rsq, double eij[3],
-    double fi[3],  double spi[3], double spj[3])
+void PairSpinExchange::compute_exchange_mech(int i, int j, double rsq, 
+    double eij[3], double fi[3],  double spi[3], double spj[3])
 {
   int *type = atom->type;
   int itype, jtype;
