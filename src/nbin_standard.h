@@ -15,7 +15,7 @@
 
 NBinStyle(standard,
           NBinStandard,
-          0)
+          NB_STANDARD)
 
 #else
 
