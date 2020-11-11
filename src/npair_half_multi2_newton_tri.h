@@ -13,23 +13,23 @@
 
 #ifdef NPAIR_CLASS
 
-NPairStyle(half/bytype/newton/tri,
-           NPairHalfBytypeNewtonTri,
-           NP_HALF | NP_BYTYPE | NP_NEWTON | NP_TRI)
+NPairStyle(half/multi2/newton/tri,
+           NPairHalfMulti2NewtonTri,
+           NP_HALF | NP_MULTI2 | NP_NEWTON | NP_TRI)
 
 #else
 
-#ifndef LMP_NPAIR_HALF_BYTYPE_NEWTON_TRI_H
-#define LMP_NPAIR_HALF_BYTYPE_NEWTON_TRI_H
+#ifndef LMP_NPAIR_HALF_MULTI2_NEWTON_TRI_H
+#define LMP_NPAIR_HALF_MULTI2_NEWTON_TRI_H
 
 #include "npair.h"
 
 namespace LAMMPS_NS {
 
-class NPairHalfBytypeNewtonTri : public NPair {
+class NPairHalfMulti2NewtonTri : public NPair {
  public:
-  NPairHalfBytypeNewtonTri(class LAMMPS *);
-  ~NPairHalfBytypeNewtonTri() {}
+  NPairHalfMulti2NewtonTri(class LAMMPS *);
+  ~NPairHalfMulti2NewtonTri() {}
   void build(class NeighList *);
 };
 

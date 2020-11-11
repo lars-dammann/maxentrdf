@@ -12,20 +12,18 @@ es   certain rights in this software.  This software is distributed under
 ------------------------------------------------------------------------- */
 
 #include <string.h>
-#include "npair_half_size_bytype_newtoff.h"
+#include "npair_half_size_multi2_newtoff.h"
 #include "neigh_list.h"
 #include "atom.h"
 #include "atom_vec.h"
 #include "my_page.h"
 #include "error.h"
-#include "nbin.h"
-#include "nstencil.h"
 
 using namespace LAMMPS_NS;
 
 /* ---------------------------------------------------------------------- */
 
-NPairHalfSizeBytypeNewtoff::NPairHalfSizeBytypeNewtoff(LAMMPS *lmp) : NPair(lmp) {}
+NPairHalfSizeMulti2Newtoff::NPairHalfSizeMulti2Newtoff(LAMMPS *lmp) : NPair(lmp) {}
 
 /* ----------------------------------------------------------------------
    REWRITE
@@ -36,12 +34,13 @@ NPairHalfSizeBytypeNewtoff::NPairHalfSizeBytypeNewtoff(LAMMPS *lmp) : NPair(lmp)
    pair stored by me if j is ghost (also stored by proc owning j)
 ------------------------------------------------------------------------- */
 
-void NPairHalfSizeBytypeNewtoff::build(NeighList *list)
+void NPairHalfSizeMulti2Newtoff::build(NeighList *list)
 {
-  int i,j,k,n,itype,jtype,ibin,ns;
+  int i,j,k,n,itype,jtype,ktype,ibin,kbin,ns;
   double xtmp,ytmp,ztmp,delx,dely,delz,rsq;
   double radi,radsum,cutdistsq;
   int *neighptr,*s;
+  int js;
 
   double **x = atom->x;
   double *radius = atom->radius;
@@ -78,41 +77,40 @@ void NPairHalfSizeBytypeNewtoff::build(NeighList *list)
     // stores own/own pairs only once
     // stores own/ghost pairs on both procs
 
-    int kbin;
-
     ibin = nb->atom2bin_type[itype][i];
-    for (int ktype = 1; ktype <= atom->ntypes; ktype++) {
+    for (ktype = 1; ktype <= atom->ntypes; ktype++) {
       if (itype == ktype) {
-	kbin = ibin;
+	    kbin = ibin;
+      } else {
+	    // Locate i in ktype bin
+	    kbin = coord2bin(x[i], ktype);
       }
-      else {
-	// Locate i in ktype bin
-	kbin = nb->coord2bin(x[i], ktype);
-      }
-      s = this->ns->stencil_type[itype][ktype];
-      ns = this->ns->nstencil_type[itype][ktype];
+      
+      s = stencil_multi2[itype][ktype];
+      ns = nstencil_multi2[itype][ktype];
       for (k = 0; k < ns; k++) {
-	int js = nb->binhead_type[ktype][kbin + s[k]];
-	for (j = js; j >=0; j = nb->bins_type[ktype][j]) {
-	  if (j <= i) continue;
-	  jtype = type[j];
+	    js = binhead_multi2[ktype][kbin + s[k]];
+	    for (j = js; j >=0; j = nb->bins_multi2[ktype][j]) {
+	      if (j <= i) continue;
+          
+	      jtype = type[j];
  
-	  if (exclude && exclusion(i,j,itype,jtype,mask,molecule)) continue;
+	      if (exclude && exclusion(i,j,itype,jtype,mask,molecule)) continue;
+          
+	      delx = xtmp - x[j][0];
+	      dely = ytmp - x[j][1];
+	      delz = ztmp - x[j][2];
+	      rsq = delx*delx + dely*dely + delz*delz;
+	      radsum = radi + radius[j];
+	      cutdistsq = (radsum+skin) * (radsum+skin);
 
-	  delx = xtmp - x[j][0];
-	  dely = ytmp - x[j][1];
-	  delz = ztmp - x[j][2];
-	  rsq = delx*delx + dely*dely + delz*delz;
-	  radsum = radi + radius[j];
-	  cutdistsq = (radsum+skin) * (radsum+skin);
-
-	  if (rsq <= cutdistsq) {
-	    if (history && rsq < radsum*radsum) 
-	      neighptr[n++] = j ^ mask_history;
-	    else
-	      neighptr[n++] = j;
-	  }
-	}
+	      if (rsq <= cutdistsq) {
+	        if (history && rsq < radsum*radsum) 
+	          neighptr[n++] = j ^ mask_history;
+	        else
+	          neighptr[n++] = j;
+	      }
+	    }
       }
     }
 
