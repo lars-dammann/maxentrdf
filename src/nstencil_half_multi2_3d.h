@@ -13,32 +13,27 @@
 
 #ifdef NSTENCIL_CLASS
 
-NStencilStyle(half/bytype/3d,
-              NStencilHalfBytype3dNewton, NS_HALF | NS_BYTYPE | NS_3D | NS_ORTHO)
+NStencilStyle(half/multi2/3d,
+              NStencilHalfMulti23d, NS_HALF | NS_MULTI2 | NS_3D | NS_ORTHO)
 
 #else
 
-#ifndef LMP_NSTENCIL_HALF_BYTYPE_3D_H
-#define LMP_NSTENCIL_HALF_BYTYPE_3D_H
+#ifndef LMP_NSTENCIL_HALF_MULTI2_3D_H
+#define LMP_NSTENCIL_HALF_MULTI2_3D_H
 
 #include "nstencil.h"
 
 namespace LAMMPS_NS {
 
-class NStencilHalfBytype3dNewton : public NStencil {
+class NStencilHalfMulti23d : public NStencil {
  public:
-  NStencilHalfBytype3dNewton(class LAMMPS *);
-  ~NStencilHalfBytype3dNewton();
-  void create_setup();
+  NStencilHalfMulti23d(class LAMMPS *);
+  ~NStencilHalfMulti23d();
   void create();
 
- private:
-  int ** maxstencil_type;
+ protected:
+  void set_stencil_properties();
 
-  void copy_bin_info_bytype(int);
-  int  copy_neigh_info_bytype(int);
-  void create_newton(int, int, double);
-  void create_newtoff(int, int, double);
 };
 
 }
