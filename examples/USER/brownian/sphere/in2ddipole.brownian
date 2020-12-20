@@ -1,4 +1,5 @@
-# 2d overdamped brownian dynamics
+# 2d overdamped brownian dynamics of a sphere
+# with dipole also being updated
 
 variable	rng string gaussian
 variable 	gamma_t equal 4.0
@@ -26,19 +27,10 @@ mass            * 1.0
 set             type  * dipole/random ${seed} 1.0
 velocity        all create 1.0 1 loop geom
 
-
-neighbor        1.0 bin
-neigh_modify    every 1 delay 1 check yes
-
-
-
 pair_style none
 
-
-
-#compute      d  all property/atom  mux muy muz
-
-fix         1 all brownian/sphere ${gamma_t} ${gamma_r} ${D_t} ${D_r} ${seed} rng ${rng} dipole
+fix         1 all brownian/sphere ${gamma_t} ${gamma_r} ${D_t} &
+	    ${D_r} ${seed} rng ${rng} dipole
 fix         2 all enforce2d
 
 compute press all pressure NULL virial
@@ -51,21 +43,12 @@ thermo          50001
 run             50000
 reset_timestep  0
 
-
-#initialisation for the main run
-
 # MSD 
 compute         msd  all msd
 
 
 thermo_style    custom step temp epair c_msd[*] c_press
 
-
-# write trajectory and thermo in a log-scale frequency
-# uncomment next three lines for dump output
-#dump            1 all custom 2000 dump_${params}_2d.lammpstrj id type &
-#		x y xu yu mux muy muz fx fy fz
-#dump_modify     1 first yes sort id
 
 timestep        0.00001
 thermo          1000
