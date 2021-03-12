@@ -26,5 +26,5 @@ fix_nve2.o: fix_nve2.cpp fix_nve2.h
 nve2plugin.o: nve2plugin.cpp fix_nve2.h
 
 clean:
-	rm -f *~ *.so *.o log.lammps
+	rm -rf *~ *.so *.dylib *.o log.lammps CMakeCache.txt CMakeFiles
 
