@@ -365,13 +365,13 @@ void PairGranular::compute(int eflag, int vflag)
           damp_normal = a*meff;
         } else if (damping_model[itype][jtype] == TSUJI) {
           damp_normal = sqrt(meff*knfac);
-        }
+        } else damp_normal = 0.0;
 
         damp_normal_prefactor = normal_coeffs[itype][jtype][1]*damp_normal;
         Fdamp = -damp_normal_prefactor*vnnr;
 
         Fntot = Fne + Fdamp;
-        if(limit_damping[itype][jtype] and Fntot < 0.0) Fntot = 0.0;
+        if (limit_damping[itype][jtype] and Fntot < 0.0) Fntot = 0.0;
 
         //****************************************
         // tangential force, including history effects
@@ -448,9 +448,9 @@ void PairGranular::compute(int eflag, int vflag)
             if (tangential_model[itype][jtype] == TANGENTIAL_MINDLIN_FORCE ||
                 tangential_model[itype][jtype] ==
                 TANGENTIAL_MINDLIN_RESCALE_FORCE)
-              frameupdate = fabs(rsht) < EPSILON*Fscrit;
+              frameupdate = fabs(rsht) > EPSILON*Fscrit;
             else
-              frameupdate = fabs(rsht)*k_tangential < EPSILON*Fscrit;
+              frameupdate = fabs(rsht)*k_tangential > EPSILON*Fscrit;
             if (frameupdate) {
               shrmag = sqrt(history[0]*history[0] + history[1]*history[1] +
                                                history[2]*history[2]);
@@ -542,20 +542,17 @@ void PairGranular::compute(int eflag, int vflag)
           relrot1 = omega[i][0] - omega[j][0];
           relrot2 = omega[i][1] - omega[j][1];
           relrot3 = omega[i][2] - omega[j][2];
-          // rolling velocity,
-          // see eq. 31 of Wang et al, Particuology v 23, p 49 (2015)
-          // this is different from the Marshall papers,
-          // which use the Bagi/Kuhn formulation
-          // for rolling velocity (see Wang et al for why the latter is wrong)
-          // - 0.5*((radj-radi)/radsum)*vtr1;
-          // - 0.5*((radj-radi)/radsum)*vtr2;
-          // - 0.5*((radj-radi)/radsum)*vtr3;
         }
         //****************************************
         // rolling resistance
         //****************************************
 
         if (roll_model[itype][jtype] != ROLL_NONE) {
+          // rolling velocity,
+          // see eq. 31 of Wang et al, Particuology v 23, p 49 (2015)
+          // this is different from the Marshall papers,
+          // which use the Bagi/Kuhn formulation
+          // for rolling velocity (see Wang et al for why the latter is wrong)
           vrl1 = Reff*(relrot2*nz - relrot3*ny);
           vrl2 = Reff*(relrot3*nx - relrot1*nz);
           vrl3 = Reff*(relrot1*ny - relrot2*nx);
@@ -570,7 +567,7 @@ void PairGranular::compute(int eflag, int vflag)
 
           if (historyupdate) {
             rolldotn = history[rhist0]*nx + history[rhist1]*ny + history[rhist2]*nz;
-            frameupdate = fabs(rolldotn)*k_roll < EPSILON*Frcrit;
+            frameupdate = fabs(rolldotn)*k_roll > EPSILON*Frcrit;
             if (frameupdate) { // rotate into tangential plane
               rollmag = sqrt(history[rhist0]*history[rhist0] +
                             history[rhist1]*history[rhist1] +
@@ -974,12 +971,12 @@ void PairGranular::coeff(int narg, char **arg)
     } else if (strcmp(arg[iarg], "limit_damping") == 0) {
       ld_flag = 1;        
       iarg += 1;
-    } else error->all(FLERR, "Illegal pair coeff command");
+    } else error->all(FLERR, "Illegal pair_coeff command");
   }
 
   // error not to specify normal or tangential model
   if ((normal_model_one < 0) || (tangential_model_one < 0))
-    error->all(FLERR, "Illegal pair coeff command, "
+    error->all(FLERR, "Illegal pair_coeff command, "
                "must specify normal or tangential contact model");
 
   int count = 0;
@@ -991,11 +988,13 @@ void PairGranular::coeff(int narg, char **arg)
         27.467*powint(cor,4)-18.022*powint(cor,5)+4.8218*powint(cor,6);
   } else damp = normal_coeffs_one[1];
 
-  if(ld_flag and normal_model_one == JKR)
-    error->all(FLERR,"Cannot limit damping with JKR model");
+  if (ld_flag and normal_model_one == JKR)
+    error->all(FLERR,"Illegal pair_coeff command, "
+        "Cannot limit damping with JKR model");
 
-  if(ld_flag and normal_model_one == DMT)
-    error->all(FLERR,"Cannot limit damping with DMT model");
+  if (ld_flag and normal_model_one == DMT)
+    error->all(FLERR,"Illegal pair_coeff command, "
+        "Cannot limit damping with DMT model");
 
   for (int i = ilo; i <= ihi; i++) {
     for (int j = MAX(jlo,i); j <= jhi; j++) {
