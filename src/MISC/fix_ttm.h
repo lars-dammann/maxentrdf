@@ -27,27 +27,27 @@ namespace LAMMPS_NS {
 class FixTTM : public Fix {
  public:
   FixTTM(class LAMMPS *, int, char **);
-  ~FixTTM();
+  virtual ~FixTTM();
   int setmask();
   void init();
   void setup(int);
-  void post_force(int);
-  void post_force_respa(int, int, int);
   void post_force_setup(int);
+  virtual void post_force(int);
   void post_force_respa_setup(int, int, int);
-  void end_of_step();
+  void post_force_respa(int, int, int);
+  virtual void end_of_step();
   void reset_dt();
-  void write_restart(FILE *);
-  void restart(char *);
+  void grow_arrays(int);
+  virtual void write_restart(FILE *);
+  virtual void restart(char *);
   int pack_restart(int, double *);
   void unpack_restart(int, int);
   int size_restart(int);
   int maxsize_restart();
-  double memory_usage();
-  void grow_arrays(int);
-  double compute_vector(int);
+  virtual double compute_vector(int);
+  virtual double memory_usage();
 
- private:
+ protected:
   int nfileevery;
   int nlevels_respa;
   int seed;
@@ -65,7 +65,10 @@ class FixTTM : public Fix {
   double electronic_thermal_conductivity;
   double gamma_p, gamma_s, v_0, v_0_sq;
 
-  void read_initial_electron_temperatures(const char *);
+  virtual void allocate_grid();
+  virtual void init_grid();
+  virtual void deallocate_grid();
+  virtual void read_initial_electron_temperatures(const char *);
 };
 
 }    // namespace LAMMPS_NS
