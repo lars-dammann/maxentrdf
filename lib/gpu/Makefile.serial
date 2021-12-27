@@ -1,5 +1,5 @@
 # /* ----------------------------------------------------------------------   
-#  Generic Linux Makefile for CUDA 
+#  Generic Linux Makefile for CUDA without MPI libraries
 #     - Change CUDA_ARCH for your GPU
 # ------------------------------------------------------------------------- */
 
@@ -13,26 +13,8 @@ endif
 
 NVCC = nvcc
 
-# obsolete hardware. not supported by current drivers anymore.
-#CUDA_ARCH = -arch=sm_13
-#CUDA_ARCH = -arch=sm_10 -DCUDA_PRE_THREE
-
-# Fermi hardware
-#CUDA_ARCH = -arch=sm_20
-#CUDA_ARCH = -arch=sm_21
-
-# Kepler hardware
-#CUDA_ARCH = -arch=sm_30
-#CUDA_ARCH = -arch=sm_32
-#CUDA_ARCH = -arch=sm_35
-#CUDA_ARCH = -arch=sm_37
-
-# Maxwell hardware
-CUDA_ARCH = -arch=sm_50
-#CUDA_ARCH = -arch=sm_52
-
 # Pascal hardware
-#CUDA_ARCH = -arch=sm_60
+CUDA_ARCH = -arch=sm_60
 #CUDA_ARCH = -arch=sm_61
 
 # Volta hardware
@@ -40,6 +22,10 @@ CUDA_ARCH = -arch=sm_50
 
 # Turing hardware
 #CUDA_ARCH = -arch=sm_75
+
+# Ampere hardware
+#CUDA_ARCH = -arch=sm_80
+#CUDA_ARCH = -arch=sm_86
 
 # this setting should match LAMMPS Makefile
 # one of LAMMPS_SMALLBIG (default), LAMMPS_BIGBIG and LAMMPS_SMALLSMALL
