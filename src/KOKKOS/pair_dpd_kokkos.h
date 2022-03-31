@@ -78,7 +78,7 @@ class PairDPDKokkos : public PairDPD {
   void ev_tally(EV_FLOAT &ev, const int &i, const int &j,
       const F_FLOAT &epair, const F_FLOAT &fpair, const F_FLOAT &delx,
                   const F_FLOAT &dely, const F_FLOAT &delz) const;
- private:
+ protected:
 
   double special_lj[4];
   int eflag,vflag;
@@ -116,7 +116,7 @@ class PairDPDKokkos : public PairDPD {
   typename AT::t_efloat_1d d_eatom;
   typename AT::t_virial_array d_vatom;
 
-  KOKKOS_INLINE_FUNCTION
+  KOKKOS_FUNCTION
   int sbmask(const int& j) const;
   friend void pair_virial_fdotr_compute<PairDPDKokkos>(PairDPDKokkos*);
 
