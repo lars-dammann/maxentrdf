@@ -11,24 +11,17 @@
    See the README file in the top-level LAMMPS directory.
 ------------------------------------------------------------------------- */
 
-#ifdef COMMAND_CLASS
-// clang-format off
-CommandStyle(mdi/plugin,MDIPlugin);
-// clang-format on
-#else
-
 #ifndef LMP_MDI_PLUGIN_H
 #define LMP_MDI_PLUGIN_H
 
-#include "command.h"
+#include "pointers.h"
 #include "mdi.h"
 
 namespace LAMMPS_NS {
 
-class MDIPlugin : public Command {
+class MDIPlugin : protected Pointers {
  public:
-  MDIPlugin(LAMMPS *lmp) : Command(lmp) {}
-  void command(int, char **) override;
+  MDIPlugin(class LAMMPS *, int, char **);
 
  private:
   char *lammps_command;
@@ -39,7 +32,6 @@ class MDIPlugin : public Command {
 
 }
 
-#endif
 #endif
 
 /* ERROR/WARNING messages:
