@@ -3,12 +3,14 @@ name: "Native Windows Compilation and Unit Tests"
 
 on:
   push:
-    branches: [develop]
+    branches: [collected-small-changes]
+
+  workflow_dispatch:
 
 jobs:
   build:
     name: Windows Compilation Test
-    if: ${{ github.repository == 'lammps/lammps' }}
+    if: ${{ github.repository == 'akohlmey/lammps' }}
     runs-on: windows-latest
 
     steps:
