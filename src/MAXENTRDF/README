@@ -1,0 +1,13 @@
+The MAXENT package provides the necessary functionality to bias simulations by
+atomic distributions by employing the maximum entropy principle.
+
+The MAXENT package was created by Lars Damman while employed at Deutsches Elektronen-Synchrotron DESY.
+Questions can be addressed to Lars Dammann (lars.dammann@desy.de).
+
+* Citation
+
+Please cite the following paper if you use the code for your publications
+
+* Examples
+
+Example input scripts and data files can be found under examples/PACKAGES/maxent:

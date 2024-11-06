@@ -1,0 +1,45 @@
+############################### Prepare npt ####################################################################
+variable dt equal 0.1
+# Change timesteps
+timestep ${dt}
+variable pdamping equal 1000*${dt}
+variable tdamping equal 100*${dt}
+
+############################### Store information of interest ##################################################
+thermo_style custom step temp pe etotal press vol lx ly lz
+thermo 1000
+
+neigh_modify every 1 delay 0 check yes
+
+dump dump_trajectory all custom 1000 equilibrate-tio2-anatase.lammpstrj id type x y z vx vy vz
+
+################################ Calculate npt ensemble to push water into pores ###############################
+fix fxrelax all box/relax iso 0.0 vmax 0.1
+
+minimize 1.0e-4 1.0e-6 1000 1000
+
+unfix fxrelax
+
+velocity all create ${temperature} 1
+
+# Cool back to rquired temp
+fix fxnpt all npt temp ${temperature} ${temperature} ${tdamping} iso ${pressure} ${pressure} ${pdamping}
+
+run 30000
+
+unfix fxnpt
+
+variable dt equal 1.0
+# Change timesteps
+timestep ${dt}
+variable pdamping equal 1000*${dt}
+variable tdamping equal 100*${dt}
+
+# Cool back to rquired temp
+fix fxnpt all npt temp ${temperature} ${temperature} ${tdamping} aniso ${pressure} ${pressure} ${pdamping}
+
+run 10000
+
+unfix fxnpt
+
+undump dump_trajectory

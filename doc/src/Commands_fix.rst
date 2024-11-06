@@ -102,6 +102,7 @@ OPT.
    * :doc:`lb/momentum <fix_lb_momentum>`
    * :doc:`lb/viscous <fix_lb_viscous>`
    * :doc:`lineforce <fix_lineforce>`
+   * :doc:`maxentrdf <fix_maxent_rdf>`
    * :doc:`manifoldforce <fix_manifoldforce>`
    * :doc:`mdi/aimd <fix_mdi_aimd>`
    * :doc:`meso/move <fix_meso_move>`

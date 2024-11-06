@@ -1,0 +1,44 @@
+################################ Prepare npt ####################################################################
+neigh_modify every 1 delay 0 check yes
+
+############################### Store information of interest ##################################################
+thermo_style custom step temp pe etotal press vol lx ly lz
+thermo 1000
+
+fix boxinfo all print 1000 '$(step) $(lx) $(ly) $(lz) $(pe) $(etotal) $(vol) $(temp)' append simulation.info title 'Timestep Lx Ly Lz PotEn TotEn Volume Temp' screen no
+
+# Store entire trajectory
+dump dump_trajectory all custom 10000 bias-tio2-anatase.lammpstrj id type x y z vx vy vz
+
+################################ Bias simulation ###############################
+# For nlength steps average every nfreq times the RDF to bias
+variable nfreq equal 10
+variable nlength equal 100
+variable nrepeat equal 10
+
+variable dt equal 1.0
+
+# Change timesteps
+timestep ${dt}
+variable pdamping equal 1000*${dt}
+variable tdamping equal 100*${dt}
+
+fix fxnpt all npt temp ${temperature} ${temperature} ${tdamping} aniso ${pressure} ${pressure} ${pdamping}
+
+# Bias the simulation
+fix fxmaxent all maxentrdf 0 8.00 0.08 ${nfreq} 10 ${nlength} 0 1.25 anatase-targetrdf.data file bias.data outfreq ${nrepeat} elements O Ti volumescaling expand 0.25
+
+label loop
+variable a loop 10000
+    run 2000
+jump SELF loop
+
+unfix fxnpt
+unfix fxmaxent
+
+write_restart biased.bin_restart
+set atom * image 0 0 0
+write_data biased.data
+
+################################ Undo fixes, computes and dumps
+undump dump_trajectory

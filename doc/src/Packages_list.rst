@@ -248,6 +248,12 @@ whether an extra library is needed to build and use the package:
      - :doc:`pair_style tersoff <pair_tersoff>`
      - shear
      - no
+   * - :ref:`MAXENTRDF <PKG-MAXENTRDF>`
+     - maximum entropy bias
+     - :doc:`fix maxentrd <fix_maxent_rdf>`
+     - PACKAGES/maxentrdf
+     - no
+
    * - :ref:`MC <PKG-MC>`
      - Monte Carlo options
      - :doc:`fix gcmc <fix_gcmc>`

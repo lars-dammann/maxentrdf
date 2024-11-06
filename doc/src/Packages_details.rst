@@ -70,6 +70,7 @@ page gives those details.
    * :ref:`MACHDYN <PKG-MACHDYN>`
    * :ref:`MANIFOLD <PKG-MANIFOLD>`
    * :ref:`MANYBODY <PKG-MANYBODY>`
+   * :ref:`MAXENTRDF <PKG-MAXENTRDF>`
    * :ref:`MC <PKG-MC>`
    * :ref:`MDI <PKG-MDI>`
    * :ref:`MEAM <PKG-MEAM>`
@@ -1445,6 +1446,26 @@ A variety of many-body and bond-order potentials.  These include
 * examples/streitz
 * examples/vashishta
 * bench/in.eam
+
+----------
+
+.. _PKG-MAXENTRDF:
+
+MAXENTRDF package
+-----------------
+
+**Contents:**
+
+Fix to bias a simulation through the maximum entropy principle
+to reproduce a target radial distribution function
+
+**Author:**
+Lars Dammann
+
+**Supporting info:**
+
+* src/MAXENTRDF: filenames -> commands
+* :doc:`fix maxentrdf <fix_maxent_rdf>`
 
 ----------
 

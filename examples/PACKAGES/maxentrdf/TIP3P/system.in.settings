@@ -1,0 +1,6 @@
+bond_coeff 1 0.9572
+angle_coeff 1 104.52
+pair_coeff 1 1 0.1521 3.1507
+pair_coeff 2 2 0.0 0.0
+pair_coeff 1 2 0.0 0.0
+

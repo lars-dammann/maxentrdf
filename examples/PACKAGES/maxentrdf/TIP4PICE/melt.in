@@ -1,0 +1,41 @@
+############################### Prepare npt ####################################################################
+variable dt equal 1.0
+# Change timesteps
+timestep ${dt}
+variable pdamping equal 1000*${dt}
+variable tdamping equal 100*${dt}
+
+############################### Store information of interest ##################################################
+thermo_style custom step temp pe etotal press vol lx ly lz
+thermo 1000
+
+neigh_modify every 1 delay 0 check yes
+
+dump dump_trajectory all custom 1000 melt-hexice.lammpstrj id type x y z vx vy vz
+
+################################ Calculate npt ensemble to push water into pores ###############################
+fix fxshake all shake 0.0001 1000 0 b 1 a 1
+
+velocity all create 2000 1
+
+# Cool back to rquired temp
+fix fxnvt all nvt temp 2000 2000 ${tdamping}
+
+run 10000
+
+unfix fxnvt
+
+variable dt equal 1.0
+# Change timesteps
+timestep ${dt}
+variable pdamping equal 1000*${dt}
+variable tdamping equal 100*${dt}
+
+# Cool back to rquired temp
+fix fxnvt all nvt temp 2000 ${temperature} ${tdamping}
+
+run 10000
+
+unfix fxnvt
+unfix fxshake
+undump dump_trajectory

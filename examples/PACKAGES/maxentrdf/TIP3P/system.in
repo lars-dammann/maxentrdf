@@ -1,0 +1,34 @@
+# ----------------- Init Section -----------------
+
+include "system.in.init"
+
+# ----------------- Atom Definition Section -----------------
+
+region simregion block 0.0 64.0 0.0 64.0 0.0 64.0
+create_box 2 simregion bond/types 1 angle/types 1 extra/bond/per/atom 2 extra/angle/per/atom 1 extra/special/per/atom 2
+
+mass 1 15.9994
+mass 2 1.008
+
+molecule water_mol water.lmp_templ
+
+# ----------------- Settings Section -----------------
+
+include "system.in.settings"
+
+lattice sc 6.10342
+
+create_atoms 0 random 4800 1 simregion mol water_mol 1 overlap 0.3
+
+# ----------------- Run Section -----------------
+# ############################### Run simulation ####################################################################
+variable temperature equal 300
+variable pressure equal 1
+
+# Equilibrate diamond structure
+include equilibrate.in
+
+reset_timestep 0
+
+# Create target rdf
+include bias.in

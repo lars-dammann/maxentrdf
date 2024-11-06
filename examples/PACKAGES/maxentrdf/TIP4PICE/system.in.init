@@ -1,0 +1,15 @@
+#### General MD-Settings ###
+units		    real # Using the units specified above
+atom_style	    full # Determines what attributes are associated with the atoms
+# Row processors are mapped as a 3d grid to global simulation box
+processors      * * 1
+## Boundary conditions (p = periodic) in x, y, z
+boundary	    p p p
+# long range solver, particle-particle particle-mesh solver, number determines accuracy of the relative errors in forces
+kspace_style	pppm/tip4p 1.0e-6
+# Building and use of pairwise neighbor lists, one -> max numbers of neighbours one atom can have
+bond_style      zero
+angle_style     zero
+# hybrid/overlay: overlay of different pair_styles, numbers = cutoff distance units, lj/cut standard lennard jones, coul/long standard coulomb with additional damping facotr for pppm calculations, cutoff-> calc in direct space else reciprocal
+pair_style lj/cut/tip4p/long 1 2 1 1 0.1577 8.5 12.0
+pair_modify tail yes

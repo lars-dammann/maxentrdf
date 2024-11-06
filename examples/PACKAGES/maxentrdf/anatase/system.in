@@ -1,0 +1,28 @@
+atom_style	    full # Determines what attributes are associated with the atoms
+### Number of dimensions
+dimension    3
+## Boundary conditions (p = periodic) in x, y, z
+boundary	    p p p
+## Initalize openkim model
+kim init Sim_LAMMPS_Buckingham_MatsuiAkaogi_1991_TiO__SM_690504433912_000 real
+# Create simulation box with atoms
+region simbox block 0.0 300.0 0.0 300.0 0.0 300.0 units box
+create_box 2 simbox
+create_atoms 1 random 2500 1 NULL
+create_atoms 2 random 1250 2 NULL
+mass 1 15.999400 # O
+mass 2 47.867001 # Ti
+# Define atom interactions
+kim interactions O Ti
+
+# ############################### Run simulation ####################################################################
+variable temperature equal 2500
+variable pressure equal 1
+
+# Equilibrate diamond structure
+include equilibrate.in
+
+reset_timestep 0
+
+# Create target rdf
+include bias.in
