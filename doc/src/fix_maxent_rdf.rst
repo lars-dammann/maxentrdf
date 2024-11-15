@@ -66,11 +66,11 @@ A linear bias of the form
 
 .. math::
 
-  V = \sum_{b=1}^B \tilde \lambda_b g^{\rm MD}_{b}
+  V = \sum_{b=1}^B \lambda_b g_{b}
 
-is added to the potential energy of the system. :math:`g^{\rm MD}_{b}` can be interpreted
+is added to the potential energy of the system. :math:`g_{b}` can be interpreted
 as the instantenous RDF of the MD system at the bin :math:`b`. The coupling parameters
-:math:`\tilde \lambda_b` are determined iteratively through gradient descent. To determine
+:math:`\lambda_b` are determined iteratively through gradient descent. To determine
 the total bias all contributions from all bins :math:`B` are added up.
 
 ----------
@@ -108,10 +108,10 @@ update of the bias potential there is an equilibration phase of 1000 times steps
 the averageing of the RDF restarts for the next bias update.
 
 *lr* determines the update rate :math:`\gamma` in the gradient descent algorithm to
-iteratively change the :math:`\tilde \lambda_b` values.
+iteratively change the :math:`\lambda_b` values.
 
 The *targetRDFfile* is a path to a simple text file containing space seperated values that determine
-the target intensity of the RDF at each bin. Note that the number of intensities in the
+the target intensity of the RDF at each bin  :math:`\tilde{g}^{\rm target}_{b}`. Note that the number of intensities in the
 targetRDFfile are supposed to be at the same position as the bins determined by *RDFstart*,
 *RDFend* and *RDFbin*. More so the number of intensities has to be equal to the number of
 bins defined by *RDFstart*, *RDFend* and *RDFbin*.
@@ -133,7 +133,7 @@ the output is written to file every 1000 timesteps.
 The keyword *noheader* prevents a header to be written to the output file.
 
 The keyword *readcoupling* takes a file path as argument. It is designed to overwrite
-the coupling parameters :math:`\tilde \lambda_b` with the parameters contained in the file.
+the coupling parameters :math:`\lambda_b` with the parameters contained in the file.
 The parameters have to have the same number as there are bins in the RDF and have a
 simple space seperated format.
 
@@ -150,7 +150,7 @@ the file with the same number of bins in the RDF every bin can be provided with 
 update rate :math:`\gamma_b`.
 
 The keyword *writecoupling* takes a file path as argument. At every output step the coupling
-parameter :math:`\tilde \lambda_b` are written to the specified file. These coupling parameters can be used in other
+parameter :math:`\lambda_b` are written to the specified file. These coupling parameters can be used in other
 again in simulation through the *readcoupling* keyword.
 
 The *elements* keyword takes a list of chemical symbols which determine
@@ -264,7 +264,7 @@ It contains a header row with the:
 
 1. Timestep at time of output
 2. Number of bins :math:`B`
-3. Current mean-absolute-error :math:`MAE = \frac{1}{B} \sum^{B}_{b=1} | g_{b}^{\rm target} - \langle g^{\rm MD}_{b} \rangle |`
+3. Current mean-absolute-error :math:`MAE = \frac{1}{B} \sum^{B}_{b=1} | \tilde{g}^{\rm target}_{b} - \langle g_{b} \rangle |`
 4. Average bias energy :math:`\langle V_b \rangle =\sum^{B}_{b=1} \langle V^b_{\rm bias} \rangle`
 5. Average bias virial :math:`\langle T_{\rm bias} \rangle = \sum^{B}_{b=1} \langle T^b_{\rm bias} \rangle`
 6. Average bias force :math:`\langle F_{\rm bias} \rangle = \sum_{b=1}^B \langle F^b_{\rm bias} \rangle`
@@ -273,14 +273,14 @@ The header row is followed by several columns with :math:`B` rows containing:
 
 1. Row number
 2. Bin position associated with the row number :math:`r_b`
-3. Coupling parameter associated to the bin :math:`\tilde \lambda_b`
+3. Coupling parameter associated to the bin :math:`\lambda_b`
 4. Average RDF intensity at this bin as calculated with delta distributions
 5. Standard deviation of the RDF intensity at this bin as calculated with delta distributions
-6. Average RDF intensity of that bin as calculated with rectengular kernel functions :math:`\langle g^{\rm MD}_{b} \rangle`
+6. Average RDF intensity of that bin as calculated with rectengular kernel functions :math:`\langle g_{b} \rangle`
 7. Standard deviation of the RDF intensity of that bin as calculated with rectengular kernel functions
-8. Average bias energy per bin :math:`\langle V^b_{\rm bias} \rangle = \tilde \lambda_b \langle g^{\rm MD}_{b} \rangle`
-9. Average bias virial per bin :math:`\langle T^b_{\rm bias} \rangle = \langle \frac{ 1 }{ d n^2(n-1)} \sum^{n}_{i} \sum^{n-1}_{j \neq i} \tilde{F}^{b}_{ij} r_{ij} \rangle`
-10. Average bias force per bin :math:`\langle F^b_{\rm bias} \rangle = \langle \frac{ 1 }{ d n^2(n-1)} \sum^{n}_{i} \sum^{n-1}_{j \neq i} \tilde{F}^{b}_{ij} \rangle`
+8. Average bias energy per bin :math:`\langle V^b_{\rm bias} \rangle = \lambda_b \langle g_{b} \rangle`
+9. Average bias virial per bin :math:`\langle T^b_{\rm bias} \rangle = \langle \frac{ 1 }{ d n^2(n-1)} \sum^{n}_{i} \sum^{n-1}_{j \neq i} \hat{F}^{b}_{ij} r_{ij} \rangle`
+10. Average bias force per bin :math:`\langle F^b_{\rm bias} \rangle = \langle \frac{ 1 }{ d n^2(n-1)} \sum^{n}_{i} \sum^{n-1}_{j \neq i} \hat{F}^{b}_{ij} \rangle`
 
 Restart
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""
