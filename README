@@ -7,6 +7,9 @@ doc/src/fix_maxent_rdf.rst		documentation on the maxentrdf fix
 
 The MAXENTRDF package was authored by Lars Dammann. For more information on the MAXENTRDF
 package see:
+Lars Dammann, Richard Kohns, Patrick Huber, and Robert H. Meißner
+Journal of Chemical Theory and Computation 2025 21 (4), 1997-2011
+https://doi.org/10.1021/acs.jctc.4c01621
 
 The code of the MAXENTRDF package builds in part on code of the DIFFRACTION package
 created by Shawn P. Coleman (Coleman, Spearot, Capolungo, MSMSE, 21, 055020 (2013))
